@@ -20,10 +20,10 @@ os.makedirs(f"{out}/photos")
 for path in paths[:200]:
     shutil.copy(path, f"{out}/images/")
 shutil.copy(paths[0], f"{out}/one.jpg")
-wide = [p for p in paths[200:2500] if cv2.imread(p).shape[:2] == (480, 640)]
+wide = [p for p in paths[200:] if cv2.imread(p).shape[:2] == (480, 640)]
 cells = 7 * 7
 for n in range(20):
-    tiles = [cv2.imread(p) for p in wide[n * cells:(n + 1) * cells]]
+    tiles = [cv2.imread(wide[i % len(wide)]) for i in range(n * cells, (n + 1) * cells)]
     rows = [np.hstack(tiles[r * 7:r * 7 + 7]) for r in range(7)]
     photo = np.vstack(rows)[:3024, :4032]
     cv2.imwrite(f"{out}/photos/{n:02}.jpg", photo, [cv2.IMWRITE_JPEG_QUALITY, 92])
