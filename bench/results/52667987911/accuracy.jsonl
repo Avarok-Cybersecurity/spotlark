@@ -1,0 +1,6 @@
+{"engine": "ort", "mode": "accuracy", "images": 5000, "map_50_95": 0.4279, "map_50": 0.6026, "run": "52667987911"}
+{"engine": "ov", "mode": "accuracy", "images": 5000, "map_50_95": 0.4279, "map_50": 0.6026, "run": "52667987911"}
+{"engine": "torch", "mode": "accuracy", "images": 5000, "map_50_95": 0.4279, "map_50": 0.6026, "run": "52667987911"}
+{"engine": "torch-aot", "mode": "accuracy", "images": 5000, "map_50_95": 0.4279, "map_50": 0.6026, "run": "52667987911"}
+{"engine": "usls", "mode": "accuracy", "images": 5000, "map_50_95": 0.428, "map_50": 0.6029, "run": "52667987911"}
+{"engine": "ul", "mode": "accuracy", "images": 5000, "map_50_95": 0.4017, "map_50": 0.5583, "run": "52667987911"}
