@@ -14,6 +14,6 @@ model = load()
 images = torch.rand(1, 3, 640, 640)
 sizes = torch.tensor([[640.0, 640.0]])
 torch.onnx.export(
-    model, (images, sizes), out, dynamo=True, external_data=False,
+    model, (images, sizes), out, dynamo=False, opset_version=17,
     input_names=["images", "orig_target_sizes"], output_names=["labels", "boxes", "scores"],
 )
