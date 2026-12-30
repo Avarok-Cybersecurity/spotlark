@@ -1,0 +1,29 @@
+name: operations
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [bench/operations.py, bench/export_model.py, bench/dfine.py, bench/requirements.txt, .github/workflows/operations.yml]
+permissions:
+  contents: read
+env:
+  HF_HUB_DISABLE_TELEMETRY: "1"
+jobs:
+  list:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: |
+          export WORK=$RUNNER_TEMP/work
+          mkdir -p "$WORK"
+          bench/setup.sh cpu tools
+          "$WORK/venv/tools/bin/python" bench/export_model.py "$WORK/dfine-n.onnx"
+          "$WORK/venv/tools/bin/python" bench/operations.py "$WORK/dfine-n.onnx" operations.md
+          cat operations.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: operations
+          path: operations.md
