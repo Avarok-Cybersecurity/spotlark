@@ -50,7 +50,7 @@ jobs:
           export ORT_DYLIB_PATH=$(ls "$WORK"/venv/ort/lib/python3.12/site-packages/onnxruntime/capi/libonnxruntime.so* | head -1)
           curl -fsSL -o "$WORK/ann.zip" http://images.cocodataset.org/annotations/annotations_trainval2017.zip
           unzip -q "$WORK/ann.zip" -d "$WORK/coco"
-          for engine in ort ov torch usls ul; do
+          for engine in ort ov torch torch-aot usls ul; do
             "$WORK/venv/tools/bin/python" bench/accuracy.py "$engine" "$WORK/coco/val2017" \
               "$WORK/coco/annotations/instances_val2017.json" bench/results/accuracy.jsonl
           done

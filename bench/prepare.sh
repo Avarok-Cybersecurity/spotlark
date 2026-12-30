@@ -13,6 +13,8 @@ unzip -q "$WORK/coco/val2017.zip" -d "$WORK/coco"
 rm "$WORK/coco/val2017.zip"
 "$WORK/venv/tools/bin/python" "$here/data.py" "$WORK/coco/val2017" "$WORK/data"
 "$WORK/venv/tools/bin/python" "$here/export_model.py" "$WORK/models/dfine-n.onnx"
+TORCHINDUCTOR_FREEZING=1 TORCHINDUCTOR_CPP_DYNAMIC_THREADS=1 \
+  "$WORK/venv/torch/bin/python" "$here/export_aot.py" "$WORK/models/dfine-n.pt2"
 (cd "$WORK/models"
  py="$WORK/venv/ulx/bin/python"
  "$py" -c 'from ultralytics import YOLO; YOLO("yolo26n.pt").export(format="onnx", nms=False)'
