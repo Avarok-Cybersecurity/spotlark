@@ -1,0 +1,17 @@
+[package]
+name = "usls-bench"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+anyhow = "1"
+serde_json = "1"
+ort = { version = "=2.0.0-rc.13", default-features = false }
+usls = { git = "https://github.com/jamjamjon/usls", rev = "c15ad77c1879dbf1117376d34d3022a325cd9cdc", default-features = false, features = ["ort-load-dynamic", "ort-api-28", "vision", "video"] }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+panic = "abort"
+strip = true

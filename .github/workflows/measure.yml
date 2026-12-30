@@ -1,0 +1,87 @@
+name: measure
+on:
+  workflow_dispatch:
+    inputs:
+      reps:
+        description: Processes per cell
+        default: "5"
+permissions:
+  contents: read
+env:
+  HF_HUB_DISABLE_TELEMETRY: "1"
+jobs:
+  speed:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - run: |
+          echo "WORK=$RUNNER_TEMP/work" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/work" bench/results
+      - run: bench/prepare.sh
+      - name: Measure
+        env:
+          REPS: ${{ inputs.reps }}
+          HF_HUB_OFFLINE: "1"
+        run: |
+          export ORT_DYLIB_PATH=$(ls "$WORK"/venv/ort/lib/python3.12/site-packages/onnxruntime/capi/libonnxruntime.so* | head -1)
+          python3 bench/run.py "bench/results/speed-$(uname -m).jsonl"
+          python3 bench/sizes.py "bench/results/size-$(uname -m).jsonl" cpu ort ov torch ul
+          cp -r "$WORK/freeze" "bench/results/versions-$(uname -m)"
+          { rustc --version; lscpu; } > "bench/results/versions-$(uname -m)/host.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: speed-${{ matrix.os }}
+          path: bench/results/
+      - name: Accuracy on COCO val2017
+        if: matrix.os == 'ubuntu-24.04'
+        env:
+          HF_HUB_OFFLINE: "1"
+        run: |
+          export ORT_DYLIB_PATH=$(ls "$WORK"/venv/ort/lib/python3.12/site-packages/onnxruntime/capi/libonnxruntime.so* | head -1)
+          curl -fsSL -o "$WORK/ann.zip" http://images.cocodataset.org/annotations/annotations_trainval2017.zip
+          unzip -q "$WORK/ann.zip" -d "$WORK/coco"
+          for engine in ort ov torch usls ul; do
+            "$WORK/venv/tools/bin/python" bench/accuracy.py "$engine" "$WORK/coco/val2017" \
+              "$WORK/coco/annotations/instances_val2017.json" bench/results/accuracy.jsonl
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.os == 'ubuntu-24.04'
+        with:
+          name: accuracy
+          path: bench/results/accuracy.jsonl
+  default-install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: |
+          export WORK=$RUNNER_TEMP/work
+          sudo apt-get update -qq && sudo apt-get install -y -qq libgl1
+          mkdir -p "$WORK/models" "$WORK/data" bench/results
+          bench/setup.sh default ul
+          curl -fsSL -o "$WORK/data/one.jpg" http://images.cocodataset.org/val2017/000000000139.jpg
+          (cd "$WORK/models" && "$WORK/venv/ul/bin/python" -c 'from ultralytics import YOLO; YOLO("yolo26n.pt")')
+          python3 bench/sizes.py "bench/results/default-$(uname -m).jsonl" default ul
+          REPS=5 WORK=$WORK python3 bench/cold_default.py "bench/results/default-$(uname -m).jsonl"
+          cp "$WORK/freeze/ul.txt" "bench/results/default-$(uname -m)-versions.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: default-${{ matrix.os }}
+          path: bench/results/

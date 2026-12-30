@@ -1,0 +1,5 @@
+REFRESH.md
+CLAUDE.md
+.claude/
+__pycache__/
+target/
