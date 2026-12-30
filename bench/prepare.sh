@@ -18,7 +18,7 @@ rm "$WORK/coco/val2017.zip"
  "$py" -c 'from ultralytics import YOLO; YOLO("yolo26n.pt").export(format="onnx", nms=False)'
  mv yolo26n.onnx yolo26n-e2e.onnx
  "$py" -c 'from ultralytics import YOLO; YOLO("yolo26n.pt").export(format="onnx"); YOLO("yolo26n.pt").export(format="openvino")')
-(cd "$here/rs" && cargo build --release)
+(cd "$here/rs" && cargo build --release --locked)
 cp "$here/rs/target/release/usls-bench" "$WORK/usls-bench"
 sha256sum "$WORK"/models/*.* 2>/dev/null | tee "$WORK/freeze/models.txt" || true
 ls -l "$WORK/usls-bench" "$WORK/models" "$WORK/data"
