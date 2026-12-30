@@ -1,0 +1,20 @@
+name: check
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  harness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - run: python3 -m py_compile bench/*.py
+      - run: shellcheck bench/*.sh
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libclang-dev pkg-config libavutil-dev libavcodec-dev libavformat-dev \
+            libavfilter-dev libavdevice-dev libswscale-dev libswresample-dev
+      - run: cargo check --locked
+        working-directory: bench/rs

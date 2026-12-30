@@ -2,8 +2,9 @@
 
 - Same network everywhere: D-FINE-N, weights `ustc-community/dfine-nano-coco` at a fixed revision, exported once
   to ONNX. PyTorch runs the weights themselves; ONNX Runtime, OpenVINO and usls read the ONNX file.
-- `ul`, `ul-onnx`, `ul-ov`: the ultralytics package with YOLO26n, a **different network** with a different
-  accuracy, so these rows are not the same work. `raw-yolo` is that network's end-to-end export run by plain
+- `ul`, `ul-onnx`, `ul-ov`: the ultralytics package with YOLO26n, the smallest model it offers. That is a
+  **different network** from D-FINE-N with a different accuracy, so these rows are not the same work and never
+  count as a speed-up of it. `raw-yolo` is that network's end-to-end export run by plain
   ONNX Runtime, to show how much time the package itself adds.
 - Each cell is the median of 5 processes, cells interleaved, on GitHub-hosted runners.
 - `cold`: process start to first result, files already in the page cache. `cold-disk`: page cache dropped first.
