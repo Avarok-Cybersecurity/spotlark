@@ -87,6 +87,19 @@ class Torch(Base):
             return [t.numpy() for t in self.net(*map(self.torch.from_numpy, inputs))]
 
 
+class TorchAot(Base):
+    """PyTorch's own ahead-of-time compiled package of the network."""
+
+    def setup(self, model):
+        import torch
+        mark("imported")
+        torch.set_num_threads(self.threads)
+        self.torch = torch
+        self.net = torch._inductor.aoti_load_package(model)
+
+    infer = Torch.infer
+
+
 class RawYolo(Ort):
     """The other package's exported network, run without that package: shows its own overhead."""
 
@@ -124,8 +137,9 @@ class Ultralytics:
 
 
 ENGINES = {
-    "torch": Torch, "ort": Ort, "ov": Openvino, "ov-tput": OpenvinoThroughput,
-    "raw-yolo": RawYolo, "ul": Ultralytics, "ul-onnx": Ultralytics, "ul-ov": Ultralytics,
+    "torch": Torch, "torch-aot": TorchAot, "ort": Ort, "ov": Openvino, "ov-tput": OpenvinoThroughput,
+    "raw-yolo": RawYolo,
+    "ul": Ultralytics, "ul-onnx": Ultralytics, "ul-ov": Ultralytics,
 }
 
 

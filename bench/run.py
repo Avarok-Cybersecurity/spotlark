@@ -12,14 +12,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPS = int(os.environ["REPS"])
 OUT = sys.argv[1]
 CELLS = {
-    "cold": ["ort", "ov", "ov+cache", "torch", "usls", "raw-yolo", "ul", "ul-onnx", "ul-ov"],
-    "cold-disk": ["ort", "ov", "ov+cache", "torch", "usls", "ul", "ul-onnx"],
-    "steady": ["ort", "ov", "torch", "usls", "raw-yolo", "ul", "ul-onnx", "ul-ov"],
-    "folder": ["ort", "ort+par", "ov-tput", "torch", "usls", "usls+par", "raw-yolo+par", "ul", "ul+b8",
-               "ul-onnx", "ul-ov"],
-    "photos": ["ort", "ort+par", "ort+par-dct", "ov-tput", "usls", "ul", "ul-onnx"],
-    "video": ["ort", "ort+par", "ov-tput", "torch", "usls", "ul", "ul-onnx", "ul-ov"],
+    "cold": ["ort", "ov", "ov+cache", "torch", "torch-aot", "usls", "raw-yolo", "ul", "ul-onnx", "ul-ov"],
+    "cold-disk": ["ort", "ov", "ov+cache", "torch", "torch-aot", "usls", "raw-yolo", "ul", "ul-onnx"],
+    "steady": ["ort", "ov", "torch", "torch-aot", "usls", "raw-yolo", "ul", "ul-onnx", "ul-ov"],
+    "folder": ["ort", "ort+par", "ov-tput", "torch", "torch-aot", "usls", "usls+par", "raw-yolo+par",
+               "ul", "ul+b8", "ul-onnx", "ul-ov"],
+    "photos": ["ort", "ort+par", "ort+par-dct", "ov-tput", "torch-aot", "usls", "raw-yolo+par",
+               "raw-yolo+par-dct", "ul", "ul-onnx"],
+    "video": ["ort", "ort+par", "ov-tput", "torch", "torch-aot", "usls", "raw-yolo+par", "ul", "ul-onnx", "ul-ov"],
 }
+if platform.machine() != "x86_64":
+    # OpenVINO 2026.5.1 fails to compile this network on the Arm runner ("could not create a primitive
+    # descriptor for the matmul primitive"), so its cells exist on x86 only.
+    CELLS = {mode: [e for e in engines if "ov" not in e.replace("+", "-").split("-")] for mode, engines in CELLS.items()}
 SOURCE = {"cold": "data/one.jpg", "cold-disk": "data/one.jpg", "steady": "data/images",
           "folder": "data/images", "photos": "data/photos", "video": "data/clip.mp4"}
 
@@ -30,9 +35,9 @@ def command(engine, mode, threads):
     mode = "cold" if mode == "cold-disk" else "folder" if mode == "photos" else mode
     if base == "usls":
         return [f"{WORK}/usls-bench", engine, mode, f"{WORK}/models/dfine-n.onnx", str(threads), source]
-    env = {"ov-tput": "ov", "raw-yolo": "ort", "ul-onnx": "ulx", "ul-ov": "ulx"}.get(base, base)
+    env = {"ov-tput": "ov", "torch-aot": "torch", "raw-yolo": "ort", "ul-onnx": "ulx", "ul-ov": "ulx"}.get(base, base)
     model = {"raw-yolo": "yolo26n-e2e.onnx", "ul": "yolo26n.pt", "ul-onnx": "yolo26n.onnx",
-             "ul-ov": "yolo26n_openvino_model"}.get(base, "dfine-n.onnx")
+             "ul-ov": "yolo26n_openvino_model", "torch-aot": "dfine-n.pt2"}.get(base, "dfine-n.onnx")
     name = "ov" if engine == "ov+cache" else engine
     return [f"{WORK}/venv/{env}/bin/python", f"{HERE}/child.py", name, mode, f"{WORK}/models/{model}",
             str(threads), source]
@@ -75,8 +80,9 @@ def main():
     cpu = next((l.split(":", 1)[1].strip() for l in subprocess.check_output("lscpu", text=True).splitlines()
                 if l.startswith("Model name")), "unknown")
     host = {"arch": platform.machine(), "cpu": cpu, "cores": os.cpu_count(), "run": os.environ["GITHUB_RUN_ID"]}
-    threads = {e: threads_for(e) for e in ("ort", "torch", "usls", "raw-yolo")}
-    measure("ov+cache", "cold", 1)
+    threads = {e: threads_for(e) for e in ("ort", "torch", "torch-aot", "usls", "raw-yolo")}
+    if "ov+cache" in CELLS["cold"]:
+        measure("ov+cache", "cold", 1)
     with open(OUT, "w") as out:
         for mode, engines in CELLS.items():
             rows = {e: [] for e in engines}

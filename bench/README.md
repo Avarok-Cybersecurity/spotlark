@@ -13,8 +13,30 @@
   model are repeated alone and "after" is the difference.
 - `folder`: 200 COCO val2017 images. `photos`: 20 synthetic 12-megapixel JPEGs. `video`: 200 frames of 1080p H.264.
   Whole process is `wall_ms`, the loop alone `loop_s`.
+- `torch`: the network as its publisher shows it, through transformers. `torch-aot`: the same weights compiled
+  ahead of time by PyTorch (AOTInductor), PyTorch's quickest form for a processor; it needs torch alone.
 - `+par`: one single-threaded inference per core. `+dct`: JPEG decoded at quarter size. `ov-tput`: OpenVINO's
   asynchronous queue. `b8`: batch of 8.
 - Threads: each of PyTorch, ONNX Runtime and usls gets the faster of half and all logical cores, by trial.
 - Torch is the CPU wheel in the timing jobs; the `default-install` job uses plain PyPI.
 - usls loads the same ONNX Runtime library as the Python cells.
+
+# Running it again, or with one more engine
+
+- Start it with `gh workflow run measure.yml -f reps=5`. Versions are pinned in `requirements.txt` and `rs/Cargo.lock`;
+  the versions really installed are stored beside each result.
+- A Python engine: add a section to `requirements.txt`, a class in `engines.py` (`setup`, `infer`), its name in
+  `CELLS` in `run.py`, and the environment name in `prepare.sh`.
+- Any other program: it takes `<engine> <mode> <model> <threads> <source>`, prints `@loaded` and `@first`, and ends
+  with one JSON line, as `rs/src/main.rs` does. Give it a branch in `command()` in `run.py`.
+- Compare engines only within one run: hosted runners differ from day to day.
+
+# Running it again, or with one more engine
+
+- Start it with `gh workflow run measure.yml -f reps=5`. Versions are pinned in `requirements.txt` and
+  `rs/Cargo.lock`; the versions really installed are stored beside each result.
+- A Python engine: add a section to `requirements.txt`, a class in `engines.py` (`setup`, `infer`), its name in
+  `CELLS` in `run.py`, and the environment name in `prepare.sh`.
+- Any other program: it takes `<engine> <mode> <model> <threads> <source>`, prints `@loaded` and `@first`, and ends
+  with one JSON line, as `rs/src/main.rs` does. Give it a branch in `command()` in `run.py`.
+- Compare engines only within one run: hosted runners differ from day to day.
