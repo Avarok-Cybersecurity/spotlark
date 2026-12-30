@@ -10,8 +10,11 @@ Checked 2026-12-29. This is a reading of the published terms, not legal advice.
 - Code: `Peterande/D-FINE`, Apache-2.0. Published accuracy 42.8 mAP on COCO val2017.
 - Detector training data: COCO train2017. COCO's terms put the annotations under CC BY 4.0 and say the consortium
   does not own the images; use of the images must follow Flickr's terms.
-- The backbone starts from PP-HGNetV2-B0 weights (the URL is in the project's backbone file). What those were
-  trained on, and on what terms, is **not verified**.
+- The backbone starts from the PP-HGNetV2-B0 "stage 1" weights (the URL is in D-FINE's backbone file).
+  PaddleClas, Apache-2.0, says those were distilled on ImageNet-1k plus pictures mined from ImageNet-22k.
+- ImageNet's terms of access allow its pictures "only for non-commercial research and educational purposes".
+  They bind whoever downloads the pictures. Whether they reach weights trained on them is not settled, and neither
+  PaddleClas nor D-FINE says anything about it. **This is an open question, not a clearance.**
 
 ## Not chosen: RF-DETR Nano
 
@@ -25,7 +28,7 @@ Checked 2026-12-29. This is a reading of the published terms, not legal advice.
 
 ## Consequence
 
-D-FINE-N trained on COCO alone has the fewest open questions. The D-FINE files whose names contain `obj365` or
+D-FINE-N has the fewest open questions of the models looked at: COCO for the detector, ImageNet for the backbone. The D-FINE files whose names contain `obj365` or
 `obj2coco`, and every RF-DETR size, need a decision about Objects365 before they are offered.
 
 ## Sources
@@ -36,3 +39,6 @@ D-FINE-N trained on COCO alone has the fewest open questions. The D-FINE files w
 - https://arxiv.org/abs/2511.09554
 - https://cocodataset.org/dataset/termsofuse.htm
 - https://www.objects365.org/download.html
+- https://github.com/PaddlePaddle/PaddleClas/blob/develop/docs/zh_CN/models/ImageNet1k/PP-HGNetV2.md
+- https://huggingface.co/timm/hgnetv2_b0.ssld_stage1_in22k_in1k
+- https://huggingface.co/datasets/ILSVRC/imagenet-1k (the ImageNet terms of access, repeated there)
