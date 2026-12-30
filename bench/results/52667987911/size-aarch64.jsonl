@@ -1,0 +1,4 @@
+{"engine": "ort", "mode": "size", "install": "cpu", "mb": 228, "arch": "aarch64", "run": "52667987911"}
+{"engine": "ov", "mode": "size", "install": "cpu", "mb": 253, "arch": "aarch64", "run": "52667987911"}
+{"engine": "torch", "mode": "size", "install": "cpu", "mb": 1217, "arch": "aarch64", "run": "52667987911"}
+{"engine": "ul", "mode": "size", "install": "cpu", "mb": 1073, "arch": "aarch64", "run": "52667987911"}

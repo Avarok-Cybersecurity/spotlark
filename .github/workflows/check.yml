@@ -12,6 +12,10 @@ jobs:
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
       - run: python3 -m py_compile bench/*.py
       - run: shellcheck bench/*.sh
+      - name: The table matches the raw results
+        run: |
+          python3 bench/table.py bench/results/52667987911 bench/RESULTS.md
+          git diff --exit-code bench/RESULTS.md
       - run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq libclang-dev pkg-config libavutil-dev libavcodec-dev libavformat-dev \

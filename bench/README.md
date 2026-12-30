@@ -40,3 +40,15 @@
 - Any other program: it takes `<engine> <mode> <model> <threads> <source>`, prints `@loaded` and `@first`, and ends
   with one JSON line, as `rs/src/main.rs` does. Give it a branch in `command()` in `run.py`.
 - Compare engines only within one run: hosted runners differ from day to day.
+
+# Results and what they do not prove
+
+`RESULTS.md` is rendered by `python3 bench/table.py bench/results/<run> bench/RESULTS.md`; the raw lines, with every
+repetition and the installed versions, are in `results/`.
+
+- Two machines on one day. x86 and Arm are different processors; compare inside one table only. No GPU, Mac or Windows.
+- YOLO26n outside its package uses its other output head (no overlap step); its accuracy was not measured that way.
+- The 12-megapixel photos are mosaics and the video is a camera moving over one: they time the work, not accuracy.
+- The effect of the reduced JPEG decode on accuracy was not measured. usls has no parallel cell for photos or video.
+- usls and the Python cells load the same ONNX Runtime, so their difference is everything around the network.
+- The OpenVINO rows are x86 only: on the Arm runner it could not compile this network.

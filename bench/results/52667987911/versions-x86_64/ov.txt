@@ -1,0 +1,4 @@
+numpy==2.5.5
+opencv-python-headless==5.1.0.95
+openvino==2026.5.1
+openvino-telemetry==2026.5.1
